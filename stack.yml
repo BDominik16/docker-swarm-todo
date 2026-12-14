@@ -1,0 +1,114 @@
+# Docker Swarm stackfájl – Feladatkezelő alkalmazás
+# Telepítés:  docker stack deploy -c stack.yml todo
+version: "3.9"
+
+services:
+
+  # ---------- 1. Frontend: weboldal + nginx, az egyetlen publikált belépési pont ----------
+  frontend:
+    image: bdominik16/todo-frontend:1.0.0
+    ports:
+      - target: 80          # a konténer portja
+        published: 8080     # a gépen ezen érhető el
+        protocol: tcp
+        mode: ingress       # Swarm routing mesh
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+
+  # ---------- 2. Backend: REST API, állapotmentes, skálázható ----------
+  backend:
+    image: bdominik16/todo-backend:1.0.0
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: todo
+      DB_NAME: todo
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+  # ---------- 3. Adatbázis: PostgreSQL, tartós volume-mal ----------
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_DB: todo
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - dbdata:/var/lib/postgresql
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo -d todo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  appnet:
+    driver: overlay
+
+volumes:
+  dbdata:
+
+secrets:
+  db_password:
+    external: true
