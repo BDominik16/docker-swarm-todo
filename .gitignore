@@ -1,0 +1,13 @@
+# Titkok – soha ne kerüljenek fel GitHubra
+secrets/
+.env
+*.env
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Rendszer és szerkesztő
+Thumbs.db
+.DS_Store
+.vscode/
