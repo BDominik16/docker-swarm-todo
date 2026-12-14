@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feladatkezelő – Docker Swarm</title>
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --ink:#1f2a44; --muted:#6b7590; --accent:#2f6fde; --ok:#1f9d55; --line:#e3e8f0; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+    header { background:linear-gradient(135deg,#2f6fde,#5aa0f2); color:#fff; padding:28px 16px; text-align:center; }
+    header h1 { margin:0 0 4px; font-size:1.8rem; }
+    header p { margin:0; opacity:.9; }
+    main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(31,42,68,.06); }
+    form { display:flex; gap:8px; }
+    input[type=text] { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:1rem; }
+    button { border:0; border-radius:10px; padding:10px 16px; background:var(--accent); color:#fff; font-size:1rem; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--muted); padding:6px 10px; }
+    button.ghost:hover { color:#d64545; }
+    ul { list-style:none; margin:0; padding:0; }
+    li { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line); }
+    li:last-child { border-bottom:0; }
+    li span { flex:1; word-break:break-word; }
+    li.done span { text-decoration:line-through; color:var(--muted); }
+    input[type=checkbox] { width:20px; height:20px; accent-color:var(--ok); }
+    .status { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.9rem; color:var(--muted); }
+    .badge { background:#e8f0fe; color:var(--accent); border-radius:99px; padding:2px 10px; font-family:ui-monospace, Consolas, monospace; }
+    .error { color:#d64545; min-height:1.5em; margin:8px 0 0; }
+    .empty { color:var(--muted); text-align:center; padding:12px; }
+    footer { text-align:center; color:var(--muted); font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📝 Feladatkezelő</h1>
+    <p>Háromrétegű alkalmazás Docker Swarmon · frontend · backend · adatbázis</p>
+  </header>
+  <main>
+    <section class="card">
+      <form id="new-task">
+        <input id="title" type="text" maxlength="200" placeholder="Új feladat…" autocomplete="off" required>
+        <button type="submit">Hozzáadás</button>
+      </form>
+      <p id="error" class="error"></p>
+    </section>
+
+    <section class="card">
+      <ul id="tasks"></ul>
+    </section>
+
+    <section class="card status">
+      <span>Az utolsó kérést kiszolgáló backend-replika:</span>
+      <span id="served-by" class="badge">–</span>
+      <span>· Eddig látott replikák:</span>
+      <span id="replicas" class="badge">0</span>
+      <button id="refresh" class="ghost" type="button">↻ Frissítés</button>
+    </section>
+
+    <footer>Felhőszámítás projektfeladat · Óbudai Egyetem</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
