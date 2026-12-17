@@ -3,50 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Feladatkezelő – Docker Swarm</title>
+  <title>Hajszálpontos – Időpontfoglalás</title>
   <style>
-    :root { --bg:#f4f7fb; --card:#fff; --ink:#1f2a44; --muted:#6b7590; --accent:#2f6fde; --ok:#1f9d55; --line:#e3e8f0; }
+    :root { --bg:#f7f3f0; --card:#fff; --ink:#2b2230; --muted:#7a6f80; --accent:#7b3f61; --accent2:#c9a45c; --ok:#2e8b57; --err:#c0392b; --line:#ece4e0; }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
-    header { background:linear-gradient(135deg,#2f6fde,#5aa0f2); color:#fff; padding:28px 16px; text-align:center; }
-    header h1 { margin:0 0 4px; font-size:1.8rem; }
+    header { background:linear-gradient(135deg,#5a2a47,#7b3f61 55%,#a05a7f); color:#fff; padding:30px 16px; text-align:center; }
+    header h1 { margin:0 0 4px; font-size:1.9rem; letter-spacing:.5px; }
     header p { margin:0; opacity:.9; }
-    main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(31,42,68,.06); }
-    form { display:flex; gap:8px; }
-    input[type=text] { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:1rem; }
-    button { border:0; border-radius:10px; padding:10px 16px; background:var(--accent); color:#fff; font-size:1rem; cursor:pointer; }
-    button.ghost { background:transparent; color:var(--muted); padding:6px 10px; }
-    button.ghost:hover { color:#d64545; }
+    header .hours { display:inline-block; margin-top:10px; background:rgba(255,255,255,.15); border-radius:99px; padding:3px 14px; font-size:.9rem; }
+    main { max-width:680px; margin:0 auto; padding:20px 16px 48px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(43,34,48,.06); }
+    h2 { margin:0 0 14px; font-size:1.15rem; color:var(--accent); }
+    label { display:block; font-size:.88rem; color:var(--muted); margin:10px 0 4px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:1rem; background:#fff; color:var(--ink); }
+    .row { display:flex; gap:12px; }
+    .row > div { flex:1; }
+    .slots { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; min-height:42px; }
+    .slot { border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:10px; padding:7px 12px; font-size:.95rem; cursor:pointer; }
+    .slot.selected { background:var(--accent); color:#fff; }
+    .info { color:var(--muted); font-size:.92rem; padding:8px 0; }
+    button.primary { width:100%; margin-top:16px; border:0; border-radius:12px; padding:12px; background:var(--accent); color:#fff; font-size:1.05rem; cursor:pointer; }
+    button.primary:disabled { opacity:.5; cursor:not-allowed; }
+    .msg { min-height:1.5em; margin:10px 0 0; font-size:.95rem; }
+    .msg.ok { color:var(--ok); }
+    .msg.err { color:var(--err); }
     ul { list-style:none; margin:0; padding:0; }
-    li { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line); }
+    li { display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); }
     li:last-child { border-bottom:0; }
-    li span { flex:1; word-break:break-word; }
-    li.done span { text-decoration:line-through; color:var(--muted); }
-    input[type=checkbox] { width:20px; height:20px; accent-color:var(--ok); }
-    .status { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.9rem; color:var(--muted); }
-    .badge { background:#e8f0fe; color:var(--accent); border-radius:99px; padding:2px 10px; font-family:ui-monospace, Consolas, monospace; }
-    .error { color:#d64545; min-height:1.5em; margin:8px 0 0; }
-    .empty { color:var(--muted); text-align:center; padding:12px; }
+    .when { min-width:96px; text-align:center; background:#f4ecef; border-radius:10px; padding:6px 8px; }
+    .when b { display:block; font-size:1.1rem; color:var(--accent); }
+    .when span { font-size:.8rem; color:var(--muted); }
+    .who { flex:1; }
+    .who b { display:block; }
+    .who span { font-size:.88rem; color:var(--muted); }
+    button.cancel { border:1px solid var(--line); background:#fff; color:var(--err); border-radius:10px; padding:6px 10px; cursor:pointer; font-size:.88rem; }
+    .status { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.88rem; color:var(--muted); }
+    .badge { background:#f4ecef; color:var(--accent); border-radius:99px; padding:2px 10px; font-family:ui-monospace, Consolas, monospace; }
+    button.ghost { border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:.88rem; }
     footer { text-align:center; color:var(--muted); font-size:.85rem; }
+    @media (max-width:520px) { .row { flex-direction:column; gap:0; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>📝 Feladatkezelő</h1>
-    <p>Háromrétegű alkalmazás Docker Swarmon · frontend · backend · adatbázis</p>
+    <h1>✂️ Hajszálpontos</h1>
+    <p>Fodrászszalon – online időpontfoglalás</p>
+    <span class="hours">Hétfő–szombat 9:00–18:00 · vasárnap zárva</span>
   </header>
+
   <main>
     <section class="card">
-      <form id="new-task">
-        <input id="title" type="text" maxlength="200" placeholder="Új feladat…" autocomplete="off" required>
-        <button type="submit">Hozzáadás</button>
+      <h2>Időpont foglalása</h2>
+      <form id="booking-form">
+        <label for="name">Név</label>
+        <input id="name" type="text" maxlength="60" placeholder="pl. Teszt Elek" autocomplete="off" required>
+
+        <div class="row">
+          <div>
+            <label for="service">Szolgáltatás</label>
+            <select id="service" required></select>
+          </div>
+          <div>
+            <label for="date">Nap</label>
+            <input id="date" type="date" required>
+          </div>
+        </div>
+
+        <label>Szabad időpontok</label>
+        <div id="slots" class="slots"></div>
+
+        <button id="submit" class="primary" type="submit" disabled>Foglalás</button>
+        <p id="msg" class="msg"></p>
       </form>
-      <p id="error" class="error"></p>
     </section>
 
     <section class="card">
-      <ul id="tasks"></ul>
+      <h2>Közelgő foglalások</h2>
+      <ul id="bookings"></ul>
     </section>
 
     <section class="card status">
@@ -57,7 +91,7 @@
       <button id="refresh" class="ghost" type="button">↻ Frissítés</button>
     </section>
 
-    <footer>Felhőszámítás projektfeladat · Óbudai Egyetem</footer>
+    <footer> Projektfeladat · Docker Swarm</footer>
   </main>
   <script src="app.js"></script>
 </body>

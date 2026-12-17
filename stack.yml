@@ -6,7 +6,7 @@ services:
 
   # ---------- 1. Frontend: weboldal + nginx, az egyetlen publikált belépési pont ----------
   frontend:
-    image: bdominik16/todo-frontend:1.0.0
+    image: bdominik16/todo-frontend:1.1.1
     ports:
       - target: 80          # a konténer portja
         published: 8080     # a gépen ezen érhető el
@@ -37,7 +37,7 @@ services:
 
   # ---------- 2. Backend: REST API, állapotmentes, skálázható ----------
   backend:
-    image: bdominik16/todo-backend:1.0.0
+    image: bdominik16/todo-backend:1.1.1
     environment:
       DB_HOST: db
       DB_PORT: "5432"
